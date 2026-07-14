@@ -1,0 +1,10 @@
+201
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmcmVzaCI6ZmFsc2UsImlhdCI6MTc4MTE1Mjc3OCwianRpIjoiYTNiZWRhZmQtNmE4Yi00OTAyLWE5MTItYjg1ZTVlYWIzNjYwIiwidHlwZSI6ImFjY2VzcyIsInN1YiI6MSwibmJmIjoxNzgxMTUyNzc4LCJjc3JmIjoiYzI0MjJlMmEtMDFjOC00YzMzLTk0M2UtOWZiMDdjNGI5NDBjIiwiZXhwIjoxNzgxNzU3NTc4fQ.8-H61G37LnGmJjGt1inGbQZa_bttj5Xl4xul8kTyr0o",
+  "user": {
+    "email": "testuser@example.com",
+    "id": 1,
+    "name": "Test User"
+  }
+}
+

@@ -1,0 +1,72 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+
+function authHeaders() {
+  const token = localStorage.getItem('cv_token')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+function normalizePath(path) {
+  return path.replace(/\/\/+/g, '/')
+}
+
+async function request(path, options = {}) {
+  const normalizedPath = normalizePath(path)
+  const response = await fetch(`${API_BASE}${normalizedPath}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders(),
+      ...(options.headers || {}),
+    },
+    ...options,
+  })
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data.error || 'API request failed')
+  }
+  return data
+}
+
+async function downloadRequest(path, options = {}) {
+  const normalizedPath = normalizePath(path)
+  const response = await fetch(`${API_BASE}${normalizedPath}`, {
+    headers: {
+      ...authHeaders(),
+      ...(options.headers || {}),
+    },
+    ...options,
+  })
+
+  if (!response.ok) {
+    let message = 'Download failed'
+    try {
+      const data = await response.json()
+      message = data.error || message
+    } catch {
+      const text = await response.text().catch(() => '')
+      if (text) message = text
+    }
+    throw new Error(message)
+  }
+
+  const contentDisposition = response.headers.get('content-disposition') || ''
+  const contentType = response.headers.get('content-type') || ''
+  if (contentType.includes('application/json')) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.error || 'Download failed')
+  }
+
+  const fileNameMatch = /filename\*=UTF-8''(.+)|filename="?([^";]+)"?/i.exec(contentDisposition)
+  const filename = fileNameMatch ? decodeURIComponent(fileNameMatch[1] || fileNameMatch[2]) : null
+  const blob = await response.blob()
+  return { blob, filename }
+}
+
+export default {
+  get: (path) => request(path, { method: 'GET' }),
+  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
+  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
+  delete: (path) => request(path, { method: 'DELETE' }),
+  download: (path) => downloadRequest(path, { method: 'GET' }),
+  downloadPost: (path, body) => downloadRequest(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }),
+}
