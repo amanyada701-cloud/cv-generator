@@ -15,7 +15,7 @@ export default function RegisterPage() {
     event.preventDefault()
     try {
       const response = await api.post('/auth/register', { name, email, password })
-      login(response.user, response.access_token)
+      login(response.user, response.access_token, response.refresh_token)
       navigate('/dashboard')
     } catch (err) {
       setError(err?.message || 'Unable to register')
@@ -23,29 +23,64 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4">
-      <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl shadow-slate-950/50 backdrop-blur-lg">
-        <h1 className="mb-4 text-3xl font-semibold text-white">Create your account</h1>
-        {error && <div className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-red-200">{error}</div>}
+    <div className="flex min-h-[85vh] items-center justify-center px-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-100">
+        <h1 className="mb-2 text-2xl font-bold text-slate-900">Create Account</h1>
+        <p className="mb-6 text-sm text-slate-500">Sign up to build your professional resume</p>
+        
+        {error && (
+          <div className="mb-4 rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
+        )}
+        
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block">
-            <span className="text-sm text-slate-300">Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full p-3" type="text" placeholder="Your Name" />
-          </label>
-          <label className="block">
-            <span className="text-sm text-slate-300">Email</span>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full p-3" type="email" placeholder="you@example.com" />
-          </label>
-          <label className="block">
-            <span className="text-sm text-slate-300">Password</span>
-            <input value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full p-3" type="password" placeholder="••••••••" />
-          </label>
-          <button className="w-full rounded-2xl bg-sky-500 px-5 py-3 font-semibold text-slate-950 transition hover:bg-sky-400" type="submit">
-            Register
+          <div>
+            <label className="block text-sm font-medium text-slate-700">Full Name</label>
+            <input 
+              value={name} 
+              onChange={(e) => setName(e.target.value)} 
+              className="mt-1 block w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" 
+              type="text" 
+              placeholder="Your Full Name" 
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">Email Address</label>
+            <input 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              className="mt-1 block w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" 
+              type="email" 
+              placeholder="you@example.com" 
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">Password</label>
+            <input 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              className="mt-1 block w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" 
+              type="password" 
+              placeholder="••••••••" 
+              required
+            />
+          </div>
+          <button 
+            className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 shadow-md shadow-blue-100" 
+            type="submit"
+          >
+            Get Started
           </button>
         </form>
-        <p className="mt-6 text-center text-slate-500">
-          Already have an account? <Link className="text-sky-400 hover:underline" to="/login">Sign in</Link>
+        
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Already have an account?{' '}
+          <Link className="font-semibold text-blue-600 hover:text-blue-550" to="/login">
+            Sign in
+          </Link>
         </p>
       </div>
     </div>

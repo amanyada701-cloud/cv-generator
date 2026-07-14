@@ -1,5 +1,5 @@
 from collections import Counter
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from database import db
 from app.models import User, Resume, AnalyticsEvent, ActivityLog, PortfolioView
@@ -70,3 +70,34 @@ def analytics():
         'recent_activity_logs': recent_activities,
         'portfolio_views': portfolio_views,
     })
+
+
+@admin_bp.route('/users/<int:user_id>/role', methods=['PUT'])
+@jwt_required()
+@admin_required
+def change_user_role(user_id):
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+
+    data = request.get_json() or {}
+    role = data.get('role')
+    if role not in ['user', 'admin', 'suspended']:
+        return jsonify({'error': 'Invalid role'}), 400
+
+    user.role = role
+    db.session.commit()
+    return jsonify({'message': f'User role updated to {role}'})
+
+
+@admin_bp.route('/users/<int:user_id>', methods=['DELETE'])
+@jwt_required()
+@admin_required
+def delete_user(user_id):
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': 'User deleted successfully'})

@@ -122,6 +122,80 @@ class ExportService:
         buffer.seek(0)
         return buffer.getvalue()
 
+    @staticmethod
+    def _build_pptx_bytes(resume: Any) -> bytes:
+        try:
+            from pptx import Presentation
+        except ImportError:
+            return b''
+
+        prs = Presentation()
+        title_slide_layout = prs.slide_layouts[0] if prs.slide_layouts else None
+        if title_slide_layout:
+            slide = prs.slides.add_slide(title_slide_layout)
+            title = slide.shapes.title
+            subtitle = slide.placeholders[1] if len(slide.placeholders) > 1 else None
+            title.text = resume.title or 'Resume'
+            if subtitle:
+                subtitle.text = resume.content.get('full_name', '')
+
+        content = resume.content or {}
+        bullet_slide_layout = prs.slide_layouts[1] if len(prs.slide_layouts) > 1 else None
+        if bullet_slide_layout:
+            slide = prs.slides.add_slide(bullet_slide_layout)
+            shapes = slide.shapes
+            title_shape = shapes.title
+            title_shape.text = 'Resume Summary'
+            body_shape = shapes.placeholders[1]
+            tf = body_shape.text_frame
+            if content.get('summary'):
+                tf.text = content.get('summary')
+            if content.get('skills'):
+                p = tf.add_paragraph()
+                p.text = 'Skills: ' + ', '.join(content['skills'])
+                p.level = 1
+        else:
+            slide = prs.slides.add_slide(prs.slide_layouts[0])
+            shapes = slide.shapes
+            shapes.title.text = 'Resume Summary'
+            body_shape = shapes.placeholders[1] if len(shapes.placeholders) > 1 else None
+            if body_shape:
+                tf = body_shape.text_frame
+                tf.text = content.get('summary', '')
+
+        if content.get('experience'):
+            slide = prs.slides.add_slide(bullet_slide_layout or prs.slide_layouts[0])
+            shapes = slide.shapes
+            shapes.title.text = 'Experience'
+            body_shape = shapes.placeholders[1] if len(shapes.placeholders) > 1 else None
+            if body_shape:
+                tf = body_shape.text_frame
+                for item in content['experience']:
+                    p = tf.add_paragraph()
+                    p.text = f"{item.get('position', '')} at {item.get('company', '')} ({item.get('duration', '')})"
+                    p.level = 1
+                    if item.get('description'):
+                        q = tf.add_paragraph()
+                        q.text = item.get('description')
+                        q.level = 2
+
+        if content.get('education'):
+            slide = prs.slides.add_slide(bullet_slide_layout or prs.slide_layouts[0])
+            shapes = slide.shapes
+            shapes.title.text = 'Education'
+            body_shape = shapes.placeholders[1] if len(shapes.placeholders) > 1 else None
+            if body_shape:
+                tf = body_shape.text_frame
+                for item in content['education']:
+                    p = tf.add_paragraph()
+                    p.text = f"{item.get('degree', '')} at {item.get('institution', '')} ({item.get('year', '')})"
+                    p.level = 1
+
+        buffer = BytesIO()
+        prs.save(buffer)
+        buffer.seek(0)
+        return buffer.getvalue()
+
     @classmethod
     def generate_export(cls, resume: Any, export_format: str) -> tuple[bytes, str]:
         export_format = (export_format or 'pdf').lower()
@@ -134,6 +208,11 @@ class ExportService:
             if not docx_bytes:
                 raise RuntimeError('DOCX generation requires python-docx')
             return docx_bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        if export_format == 'pptx':
+            pptx_bytes = cls._build_pptx_bytes(resume)
+            if not pptx_bytes:
+                raise RuntimeError('PowerPoint export requires python-pptx')
+            return pptx_bytes, 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
         if export_format == 'html':
             html = cls._build_resume_html(resume)
             return html.encode('utf-8'), 'text/html'

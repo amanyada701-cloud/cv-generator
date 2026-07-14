@@ -1,182 +1,269 @@
 import { Link } from 'react-router-dom'
+import { FaFileInvoice, FaPalette, FaHistory, FaUserShield, FaChevronDown, FaCheckCircle, FaStar, FaAward, FaCloudUploadAlt, FaExchangeAlt } from 'react-icons/fa'
+import { useState } from 'react'
 
 const templates = [
-  'Modern',
-  'Professional',
-  'Executive',
-  'Creative',
-  'Academic',
-  'Minimal',
-  'Corporate',
-  'Developer',
-  'Designer',
-  'Elegant',
+  { name: 'Modern Elegant', category: 'Modern', desc: 'Sleek spacing and elegant headers.' },
+  { name: 'ATS Minimal', category: 'ATS Friendly', desc: 'Optimized for parsing with strict margins.' },
+  { name: 'Creative Designer', category: 'Creative', desc: 'Expressive colors and left sidebar layout.' },
+  { name: 'Corporate Executive', category: 'Corporate', desc: 'Standard business structure with heavy headers.' },
+  { name: 'Academic Scholar', category: 'Academic', desc: 'Minimal layout optimized for publication lists.' },
 ]
 
 const features = [
-  { title: 'AI Resume Writing', description: 'Generate polished summaries and bullet points in seconds.' },
-  { title: 'Professional Templates', description: 'Choose from modern, executive, creative, and developer-friendly layouts.' },
-  { title: 'Cover Letter Generator', description: 'Create tailored cover letters that match your resume in one click.' },
-  { title: 'Portfolio Builder', description: 'Publish a professional website from your resume data.' },
-  { title: 'PDF & DOCX Download', description: 'Export your work in multiple formats with one tap.' },
-  { title: 'Resume Sharing', description: 'Send your resume with a secure public link or direct download.' },
-  { title: 'Modern Design', description: 'Premium visuals, elegant spacing, and polished typography.' },
-  { title: 'Cloud Save', description: 'Keep your resumes safely stored and available across devices.' },
+  { icon: <FaFileInvoice className="text-blue-600 text-xl" />, title: 'Real-time Live Preview', description: 'See your changes instantly side-by-side as you type in the editor.' },
+  { icon: <FaPalette className="text-blue-600 text-xl" />, title: 'Premium Styling Palette', description: 'Quickly toggle templates, fonts, and professional color patterns.' },
+  { icon: <FaCloudUploadAlt className="text-blue-600 text-xl" />, title: 'Persistent Auto-Save', description: 'Never lose your drafts. Changes are saved locally and synced to the cloud.' },
+  { icon: <FaHistory className="text-blue-600 text-xl" />, title: 'Version History Timeline', description: 'Save snapshots and revert/restore to any previous state in one click.' },
+  { icon: <FaExchangeAlt className="text-blue-600 text-xl" />, title: 'Multiple Export Formats', description: 'Download as high-fidelity PDF, clean text, docx-ready document, or structured JSON.' },
+  { icon: <FaUserShield className="text-blue-600 text-xl" />, title: 'Secure User Space', description: 'Protected by JWT and refresh tokens. Full privacy control over your portfolio.' },
 ]
 
 const testimonials = [
-  { quote: 'The entire experience feels premium. I shipped my resume and portfolio in under an hour.', author: 'Maya Chen' },
-  { quote: 'The AI writing tools gave me better phrasing than I could have written myself.', author: 'Daniel Ortiz' },
-  { quote: 'This felt like a real SaaS product, not a simple template site.', author: 'Riya Patel' },
+  { quote: 'Creating a modern resume took less than 10 minutes. The layout generated is beautiful and readable.', author: 'Maya Chen', role: 'Software Engineer' },
+  { quote: 'The version snapshots saved my application. I could restore previous resume variations instantly.', author: 'Daniel Ortiz', role: 'Product Manager' },
+  { quote: 'A robust and elegant builder. The public portfolio feature tracks views, which is super useful.', author: 'Riya Patel', role: 'UX Designer' },
 ]
 
 const faqs = [
-  { question: 'Can I start without creating an account?', answer: 'You can preview the experience, but saving, exporting, and using the AI tools requires sign in.' },
-  { question: 'Do you support multi-language resumes?', answer: 'Yes, you can create content in multiple languages and export it in several formats.' },
-  { question: 'Can I customize the layout and theme?', answer: 'Absolutely. You can change fonts, spacing, color themes, and section order in the builder.' },
+  { question: 'Is my data secure?', answer: 'Yes, your data is saved securely. Resumes are only public if you explicitly choose to create a public portfolio link.' },
+  { question: 'Does it support ATS friendly formats?', answer: 'Absolutely. We provide dedicated ATS-friendly templates optimized for applicant tracking systems.' },
+  { question: 'How does the version timeline work?', answer: 'Every time you want to capture a state of your resume, you can save a named version snapshot. You can restore that version at any time.' },
 ]
 
 export default function LandingPage() {
+  const [activeFaq, setActiveFaq] = useState(null)
+
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.14),_transparent_40%)] px-4 py-8 text-slate-200 sm:px-6 lg:px-8">
-      <section className="mx-auto flex max-w-7xl flex-col gap-10 rounded-[2rem] border border-slate-800/80 bg-slate-950/70 p-6 shadow-2xl shadow-slate-950/40 backdrop-blur-xl lg:p-10">
-        <header className="flex items-center justify-between rounded-full border border-slate-800/70 bg-slate-900/70 px-4 py-3 backdrop-blur">
-          <div>
-            <p className="text-lg font-semibold text-white">SmartCV Studio</p>
-            <p className="text-sm text-slate-400">AI-powered resume builder</p>
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 antialiased">
+      {/* Header */}
+      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur sticky top-0 z-50">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white font-bold text-lg">
+              CV
+            </div>
+            <div>
+              <p className="text-md font-bold text-slate-900 leading-none">SmartCV Studio</p>
+              <p className="text-xs text-slate-500 mt-1">Professional Resume Ecosystem</p>
+            </div>
           </div>
-          <nav className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="#templates" className="transition hover:text-white">Templates</a>
-            <a href="#features" className="transition hover:text-white">Features</a>
-            <a href="#faq" className="transition hover:text-white">FAQ</a>
+          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+            <a href="#templates" className="transition hover:text-blue-600">Templates</a>
+            <a href="#features" className="transition hover:text-blue-600">Features</a>
+            <a href="#faq" className="transition hover:text-blue-600">FAQ</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Link to="/login" className="rounded-full border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-sky-400 hover:text-white">Login</Link>
-            <Link to="/register" className="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-400">Register</Link>
+            <Link to="/login" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+              Sign In
+            </Link>
+            <Link to="/register" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 shadow-md shadow-blue-100">
+              Get Started
+            </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="space-y-6">
-            <div className="inline-flex items-center rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-2 text-sm text-sky-300">
-              Premium AI Resume Builder for ambitious professionals
-            </div>
-            <h1 className="max-w-3xl text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">
-              Create Professional Resumes in Minutes
-            </h1>
-            <p className="max-w-2xl text-lg text-slate-400 sm:text-xl">
-              Build stunning resumes, cover letters, and portfolios with AI assistance and professional templates.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Link to="/register" className="rounded-full bg-sky-500 px-6 py-3 font-semibold text-slate-950 transition hover:bg-sky-400">Create Resume</Link>
-              <Link to="/login" className="rounded-full border border-slate-700 px-6 py-3 font-semibold text-slate-200 transition hover:border-sky-400 hover:text-white">Get Started</Link>
-            </div>
-            <div className="flex flex-wrap gap-4 text-sm text-slate-400">
-              <span>✓ AI writing assistance</span>
-              <span>✓ Live preview</span>
-              <span>✓ PDF & DOCX export</span>
-            </div>
+      {/* Hero Section */}
+      <section className="relative mx-auto max-w-7xl px-6 py-20 lg:py-28 grid items-center gap-12 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-7">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-700">
+            <FaAward /> Professional AI Resume Builder
           </div>
+          <h1 className="text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl lg:text-6xl tracking-tight">
+            Create a Professional <span className="text-blue-600">Resume</span> in Minutes
+          </h1>
+          <p className="max-w-2xl text-lg text-slate-600">
+            Build stunning, ATS-ready resumes and portfolio websites using real-time previews, version controls, and recruiter-approved layouts.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link to="/register" className="rounded-xl bg-blue-600 px-6 py-3.5 font-bold text-white transition hover:bg-blue-700 shadow-lg shadow-blue-100">
+              Create Resume
+            </Link>
+            <a href="#templates" className="rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-bold text-slate-700 transition hover:bg-slate-50">
+              Browse Templates
+            </a>
+          </div>
+          <div className="flex flex-wrap gap-6 text-sm font-medium text-slate-500 pt-4">
+            <span className="flex items-center gap-2"><FaCheckCircle className="text-green-500" /> No hidden fees</span>
+            <span className="flex items-center gap-2"><FaCheckCircle className="text-green-500" /> ATS success optimization</span>
+            <span className="flex items-center gap-2"><FaCheckCircle className="text-green-500" /> Interactive live customizer</span>
+          </div>
+        </div>
 
-          <div className="rounded-[2rem] border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/50">
-            <div className="rounded-[1.5rem] border border-slate-800 bg-slate-950/80 p-5">
-              <div className="flex items-center justify-between">
+        {/* Live Resume Mockup Preview */}
+        <div className="lg:col-span-5 relative">
+          <div className="absolute inset-0 bg-blue-400/10 blur-3xl rounded-3xl -z-10" />
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="border-b border-slate-100 pb-4 mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-red-400" />
+                <span className="h-3 w-3 rounded-full bg-yellow-400" />
+                <span className="h-3 w-3 rounded-full bg-green-400" />
+              </div>
+              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">Live Preview</span>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-sm font-medium text-slate-400">Live resume preview</p>
-                  <p className="mt-2 text-xl font-semibold text-white">Executive Resume</p>
+                  <h3 className="text-lg font-bold text-slate-900">Yadav Kumar</h3>
+                  <p className="text-xs text-blue-600 font-semibold mt-0.5">Software Architect</p>
                 </div>
-                <div className="rounded-full bg-emerald-500/15 px-3 py-1 text-sm text-emerald-300">Ready to share</div>
+                <p className="text-[10px] text-slate-400 text-right">ktm, Nepal<br />yadav@example.com</p>
               </div>
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
-                {['AI Summary', 'Professional Layout', 'Portfolio Link', 'One-Click Export'].map((item) => (
-                  <div key={item} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm text-slate-300">
-                    {item}
-                  </div>
-                ))}
+              <hr className="border-slate-100" />
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Professional Summary</h4>
+                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                  Experienced engineer specialized in Python Flask backends, React SPAs, and robust SaaS deployment strategies.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Education</h4>
+                <div className="mt-1 flex justify-between items-center text-xs text-slate-700">
+                  <p className="font-semibold">BBA at Pokhara University</p>
+                  <span className="text-[10px] text-slate-400">2021 - 2025</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="templates" className="mx-auto max-w-7xl space-y-6">
-        <div className="flex items-end justify-between gap-4">
+      {/* Statistics Section */}
+      <section className="border-y border-slate-200/80 bg-white py-12">
+        <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-sky-400">Template showcase</p>
-            <h2 className="mt-2 text-3xl font-semibold text-white">Choose from premium resume layouts</h2>
+            <p className="text-3xl font-extrabold text-blue-600">100K+</p>
+            <p className="text-sm font-semibold text-slate-500 mt-1">Resumes Created</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold text-blue-600">95%</p>
+            <p className="text-sm font-semibold text-slate-500 mt-1">ATS Success Rate</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold text-blue-600">50+</p>
+            <p className="text-sm font-semibold text-slate-500 mt-1">Premium Templates</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold text-blue-600">24/7</p>
+            <p className="text-sm font-semibold text-slate-500 mt-1">Instant Support</p>
           </div>
         </div>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
-          {templates.map((template) => (
-            <div key={template} className="rounded-[1.25rem] border border-slate-800 bg-slate-900/80 p-5 shadow-lg shadow-slate-950/30">
-              <div className="h-32 rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-800 to-slate-950" />
-              <p className="mt-4 font-semibold text-white">{template}</p>
-              <p className="mt-2 text-sm text-slate-400">Modern, polished, and recruiter-ready.</p>
+      </section>
+
+      {/* Features Grid */}
+      <section id="features" className="mx-auto max-w-7xl px-6 py-20 lg:py-28 space-y-12">
+        <div className="text-center space-y-4">
+          <p className="text-sm uppercase tracking-[0.2em] font-extrabold text-blue-600">Core Features</p>
+          <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Everything you need to land interviews</h2>
+          <p className="max-w-2xl mx-auto text-slate-600">
+            A comprehensive suite of tools optimized for creating professional, beautiful resume layouts.
+          </p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {features.map((feat, idx) => (
+            <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:shadow-md hover:border-slate-300">
+              <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
+                {feat.icon}
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">{feat.title}</h3>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">{feat.description}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="features" className="mx-auto max-w-7xl space-y-6">
-        <div>
-          <p className="text-sm uppercase tracking-[0.3em] text-sky-400">Features</p>
-          <h2 className="mt-2 text-3xl font-semibold text-white">Everything you need to create a standout resume</h2>
-        </div>
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {features.map((feature) => (
-            <div key={feature.title} className="rounded-[1.25rem] border border-slate-800 bg-slate-900/80 p-6 shadow-lg shadow-slate-950/30">
-              <h3 className="text-lg font-semibold text-white">{feature.title}</h3>
-              <p className="mt-3 text-sm leading-6 text-slate-400">{feature.description}</p>
+      {/* Templates Gallery Showcase */}
+      <section id="templates" className="bg-white border-y border-slate-200/80 py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-6 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-4">
+              <p className="text-sm uppercase tracking-[0.2em] font-extrabold text-blue-600">Template Showcase</p>
+              <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Recruiter-approved layout designs</h2>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-[1.5rem] border border-slate-800 bg-slate-900/80 p-8">
-          <p className="text-sm uppercase tracking-[0.3em] text-sky-400">Benefits</p>
-          <h2 className="mt-2 text-3xl font-semibold text-white">Launch faster with a polished hiring story</h2>
-          <div className="mt-6 space-y-4 text-slate-400">
-            <p>• Create professional resumes in minutes with guided sections and smart AI suggestions.</p>
-            <p>• Publish a portfolio website and share a public link instantly.</p>
-            <p>• Export to PDF, DOCX, HTML, TXT, and JSON without losing formatting.</p>
-            <p>• Keep everything secure with JWT authentication and cloud saving.</p>
+            <Link to="/register" className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 transition">
+              Explore All Templates
+            </Link>
           </div>
-        </div>
-        <div className="rounded-[1.5rem] border border-slate-800 bg-slate-950/80 p-8">
-          <p className="text-sm uppercase tracking-[0.3em] text-sky-400">Testimonials</p>
-          <div className="mt-6 space-y-4">
-            {testimonials.map((item) => (
-              <div key={item.author} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-                <p className="text-slate-300">“{item.quote}”</p>
-                <p className="mt-3 text-sm text-slate-500">— {item.author}</p>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {templates.map((temp, idx) => (
+              <div key={idx} className="group rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 transition hover:border-blue-400 hover:bg-white hover:shadow-md">
+                <div className="h-44 rounded-xl bg-gradient-to-br from-slate-200 to-slate-100 flex items-center justify-center font-bold text-slate-400 group-hover:from-blue-50 group-hover:to-blue-100 group-hover:text-blue-400 transition-all duration-300">
+                  {temp.category}
+                </div>
+                <h3 className="mt-4 font-bold text-slate-950">{temp.name}</h3>
+                <p className="mt-1 text-xs text-slate-500 leading-relaxed">{temp.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="faq" className="mx-auto max-w-7xl rounded-[1.5rem] border border-slate-800 bg-slate-900/80 p-8">
-        <p className="text-sm uppercase tracking-[0.3em] text-sky-400">FAQ</p>
-        <h2 className="mt-2 text-3xl font-semibold text-white">Questions that come up before getting started</h2>
-        <div className="mt-6 space-y-4">
-          {faqs.map((faq) => (
-            <div key={faq.question} className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
-              <p className="font-semibold text-white">{faq.question}</p>
-              <p className="mt-2 text-sm leading-6 text-slate-400">{faq.answer}</p>
+      {/* Testimonials */}
+      <section className="mx-auto max-w-7xl px-6 py-20 lg:py-28 space-y-12">
+        <div className="text-center space-y-4">
+          <p className="text-sm uppercase tracking-[0.2em] font-extrabold text-blue-600">User Reviews</p>
+          <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Loved by ambitious job seekers</h2>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {testimonials.map((test, idx) => (
+            <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex gap-1 text-amber-400">
+                  <FaStar /><FaStar /><FaStar /><FaStar /><FaStar />
+                </div>
+                <p className="text-slate-600 italic">“{test.quote}”</p>
+              </div>
+              <div className="mt-6 border-t border-slate-100 pt-4 flex items-center justify-between text-xs">
+                <p className="font-bold text-slate-900">{test.author}</p>
+                <p className="text-slate-400">{test.role}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-slate-800/80 pt-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-        <p>© 2026 SmartCV Studio. Build your next career move with confidence.</p>
-        <div className="flex gap-4">
-          <a href="#templates" className="transition hover:text-white">Templates</a>
-          <a href="#features" className="transition hover:text-white">Features</a>
-          <a href="#faq" className="transition hover:text-white">FAQ</a>
+      {/* FAQ Section */}
+      <section id="faq" className="bg-[#0F172A] text-slate-200 py-20 lg:py-28">
+        <div className="mx-auto max-w-4xl px-6 space-y-12">
+          <div className="text-center space-y-4">
+            <p className="text-sm uppercase tracking-[0.2em] font-extrabold text-blue-400">FAQ</p>
+            <h2 className="text-3xl font-extrabold text-white">Frequently Asked Questions</h2>
+          </div>
+          <div className="space-y-4">
+            {faqs.map((faq, idx) => (
+              <div key={idx} className="rounded-2xl border border-slate-800 bg-slate-900/50 overflow-hidden">
+                <button
+                  onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
+                  className="w-full flex items-center justify-between px-6 py-5 text-left font-bold text-white hover:bg-slate-800/30 transition"
+                >
+                  <span>{faq.question}</span>
+                  <FaChevronDown className={`text-slate-400 transition-transform ${activeFaq === idx ? 'rotate-180' : ''}`} />
+                </button>
+                {activeFaq === idx && (
+                  <div className="px-6 pb-6 text-sm text-slate-400 leading-relaxed border-t border-slate-800 pt-4 bg-slate-950/20">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200 bg-white py-12">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between text-sm text-slate-500">
+          <p>© 2026 SmartCV Studio. Empowering professionals worldwide.</p>
+          <div className="flex gap-6">
+            <a href="#templates" className="transition hover:text-blue-600">Templates</a>
+            <a href="#features" className="transition hover:text-blue-600">Features</a>
+            <a href="#faq" className="transition hover:text-blue-600">FAQ</a>
+          </div>
         </div>
       </footer>
-    </main>
+    </div>
   )
 }

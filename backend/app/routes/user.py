@@ -6,7 +6,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from database import db
 from uuid import uuid4
 import qrcode
-from app.models import User, Resume, Portfolio, PortfolioView, AnalyticsEvent
+from app.models import User, Resume, Portfolio, PortfolioView, AnalyticsEvent, ActivityLog
 
 user_bp = Blueprint('user', __name__)
 
@@ -163,3 +163,63 @@ def disable_share_link():
         db.session.delete(portfolio)
         db.session.commit()
     return jsonify({'message': 'Public sharing disabled'})
+
+
+@user_bp.route('/activity-logs', methods=['GET'])
+@jwt_required()
+def get_user_activity_logs():
+    user_id = int(get_jwt_identity())
+    logs = ActivityLog.query.filter_by(user_id=user_id).order_by(ActivityLog.created_at.desc()).all()
+    return jsonify([
+        {
+            'id': log.id,
+            'action': log.action,
+            'details': log.details,
+            'created_at': log.created_at.isoformat()
+        } for log in logs
+    ])
+
+
+@user_bp.route('/activity-logs', methods=['DELETE'])
+@jwt_required()
+def clear_user_activity_logs():
+    user_id = int(get_jwt_identity())
+    ActivityLog.query.filter_by(user_id=user_id).delete()
+    db.session.commit()
+    return jsonify({'message': 'Activity history cleared successfully'})
+
+
+@user_bp.route('/change-password', methods=['POST'])
+@jwt_required()
+def change_password():
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+
+    data = request.get_json() or {}
+    old_password = data.get('old_password')
+    new_password = data.get('new_password')
+    if not old_password or not new_password:
+        return jsonify({'error': 'Old and new passwords are required'}), 400
+
+    from werkzeug.security import check_password_hash, generate_password_hash
+    if not check_password_hash(user.password, old_password):
+        return jsonify({'error': 'Incorrect old password'}), 400
+
+    user.password = generate_password_hash(new_password)
+    db.session.commit()
+    return jsonify({'message': 'Password changed successfully'})
+
+
+@user_bp.route('/account', methods=['DELETE'])
+@jwt_required()
+def delete_account():
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': 'Account deleted successfully'})

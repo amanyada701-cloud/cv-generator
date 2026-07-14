@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000/api'
 
 function authHeaders() {
   const token = localStorage.getItem('cv_token')
@@ -11,14 +11,54 @@ function normalizePath(path) {
 
 async function request(path, options = {}) {
   const normalizedPath = normalizePath(path)
-  const response = await fetch(`${API_BASE}${normalizedPath}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeaders(),
-      ...(options.headers || {}),
-    },
+  const headers = {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    ...authHeaders(),
+    ...(options.headers || {}),
+  }
+  let response = await fetch(`${API_BASE}${normalizedPath}`, {
     ...options,
+    headers,
   })
+
+  // Silent automatic token refresh on 401 Unauthorized
+  if (response.status === 401 && !path.includes('/auth/refresh') && !path.includes('/auth/login')) {
+    const refreshToken = localStorage.getItem('cv_refresh_token')
+    if (refreshToken) {
+      try {
+        const refreshResponse = await fetch(`${API_BASE}/auth/refresh`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${refreshToken}`
+          }
+        })
+        if (refreshResponse.ok) {
+          const refreshData = await refreshResponse.json()
+          localStorage.setItem('cv_token', refreshData.access_token)
+          
+          // Retry the request with the fresh token
+          const retriedHeaders = {
+            ...headers,
+            'Authorization': `Bearer ${refreshData.access_token}`
+          }
+          response = await fetch(`${API_BASE}${normalizedPath}`, {
+            ...options,
+            headers: retriedHeaders
+          })
+        } else {
+          // Session expired: clean local storage and redirect
+          localStorage.removeItem('cv_token')
+          localStorage.removeItem('cv_refresh_token')
+          localStorage.removeItem('cv_user')
+          window.location.dispatchEvent(new Event('auth_session_expired'))
+        }
+      } catch (err) {
+        console.error('Automatic session token refresh failed', err)
+      }
+    }
+  }
 
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
@@ -29,12 +69,13 @@ async function request(path, options = {}) {
 
 async function downloadRequest(path, options = {}) {
   const normalizedPath = normalizePath(path)
+  const headers = {
+    ...authHeaders(),
+    ...(options.headers || {}),
+  }
   const response = await fetch(`${API_BASE}${normalizedPath}`, {
-    headers: {
-      ...authHeaders(),
-      ...(options.headers || {}),
-    },
     ...options,
+    headers,
   })
 
   if (!response.ok) {
